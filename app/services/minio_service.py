@@ -4,6 +4,7 @@ MinIO 文件存储服务
 """
 import os
 import uuid
+import io
 import requests
 from minio import Minio
 from minio.error import S3Error
@@ -49,10 +50,11 @@ class MinIOService:
             response.raise_for_status()
 
             # 上传到 MinIO
+            data_stream = io.BytesIO(response.content)
             self.client.put_object(
                 self.bucket_name,
                 object_name,
-                data=response.content,
+                data=data_stream,
                 length=len(response.content),
                 content_type=response.headers.get('Content-Type', 'image/jpeg')
             )
